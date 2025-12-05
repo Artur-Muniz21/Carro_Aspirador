@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Robô Aspirador - Resumo do Ciclo</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    #messages { border: 1px solid #ccc; padding: 10px; height: 300px; overflow-y: scroll; }
+    .message { margin-bottom: 10px; padding: 5px; border-bottom: 1px solid #eee; }
+  </style>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+</head>
+<body>
+  <h1>Robô Aspirador - Resumo do Ciclo</h1>
+  <div id="messages"></div>
+
+  <script>
+    const options = {
+      connectTimeout: 4000,
+      clientId: 'web_' + Math.floor(Math.random() * 1000),
+      username: 'sentinela',
+      password: 'Sentinela123',
+      keepalive: 60,
+      clean: true,
+      reconnectPeriod: 1000
+    };
+
+    // Conecta via WebSocket seguro
+    const client = mqtt.connect('wss://bdffc9a5bf6e4bf28591393206fc27e0.s1.eu.hivemq.cloud:8884/mqtt', options);
+
+    client.on('connect', () => {
+      console.log('Conectado ao MQTT via WebSocket!');
+      client.subscribe('robot/cycle_summary', (err) => {
+        if (!err) console.log('Inscrito no tópico robot/cycle_summary');
+      });
+    });
+
+    client.on('message', (topic, message) => {
+      const msg = JSON.parse(message.toString());
+      const div = document.createElement('div');
+      div.className = 'message';
+      div.innerHTML = `
+        <strong>Ciclo:</strong> ${msg.cycle} <br>
+        <strong>Cobertura:</strong> ${msg.coverage.toFixed(2)}% <br>
+        <strong>Eficiência:</strong> ${msg.efficiency.toFixed(2)} <br>
+        <strong>Energia:</strong> ${msg.energy.toFixed(2)}
+      `;
+      document.getElementById('messages').prepend(div);
+    });
+  </script>
+</body>
+</html>
